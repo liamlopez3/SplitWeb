@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SplitWeb</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@3.4.1/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+
+<body>
+    <!-- ENCABEZADO -->
+    <header class="container">
+        <div class="page-header">
+            <h1>SplitWeb <small>Gastos compartidos</small></h1>
+        </div>
+    </header>
+    <!-- MENÚ -->
+    <nav class="container">
+        <ul class="nav nav-pills">
+            <li id="nav-login" style="display: none;"><a href="#">Entrar</a></li>
+            <li id="nav-register" style="display: none;"><a href="#">Registrarse</a></li>
+            <!-- Solo para usuarios identificados -->
+            <li id="nav-expenses" style="display: none;"><a href="#">Gastos</a></li>
+            <li id="nav-logout" style="display: none;">
+                <button type="button" id="btn-logout" class="btn-logout">
+                    <span class="glyphicon glyphicon-log-out"></span>
+                    Salir (<span id="current-nickname"></span>)
+                </button>
+            </li>
+        </ul>
+    </nav>
+
+    <main class="container">
+
+        <noscript>
+            <div class="alert alert-danger">SplitWeb necesita JavaScript activado.</div>
+        </noscript>
+
+        <!-- ALERTAS: JavaScript las inserta aquí (sustituye a inc/alertas.php) -->
+        <div id="alerts"></div>
+
+        <section id="view-login" style="display: none;">
+            <div class="well">
+                <h3>Iniciar sesión</h3>
+                <form id="formLogin" novalidate>
+                    <div class="form-group">
+                        <label for="loginEmail" class="control-label">Email</label>
+                        <input type="email" id="loginEmail" name="fEmail" class="form-control" maxlength="255" required
+                            autocomplete="email">
+                    </div>
+                    <div class="form-group">
+                        <label for="loginPassword" class="control-label">Contraseña</label>
+                        <input type="password" id="loginPassword" name="fPassword" class="form-control" maxlength="72"
+                            required autocomplete="current-password">
+                    </div>
+                    <button type="submit" class="btn btn-primary">Entrar</button>
+                </form>
+            </div>
+        </section>
+
+        <section id="view-register" style="display: none;">
+            <div class="well">
+                <h3>Registro</h3>
+                <form id="formRegister" novalidate>
+                    <div class="form-group">
+                        <label for="registerEmail" class="control-label">Email</label>
+                        <input type="email" id="registerEmail" name="fEmail" class="form-control" maxlength="255"
+                            required autocomplete="email">
+                    </div>
+                    <div class="form-group">
+                        <label for="registerFullName" class="control-label">Nombre completo</label>
+                        <input type="text" id="registerFullName" name="fFullName" class="form-control" maxlength="255"
+                            required>
+                    </div>
+                    <div class="form-group">
+                        <label for="registerNickname" class="control-label">Alias</label>
+                        <input type="text" id="registerNickname" name="fNickname" class="form-control" maxlength="255"
+                            required>
+                    </div>
+                    <div class="form-group">
+                        <label for="registerPassword" class="control-label">Contraseña (mínimo 8 caracteres)</label>
+                        <input type="password" id="registerPassword" name="fPassword" class="form-control" minlength="8"
+                            maxlength="72" required autocomplete="new-password">
+                    </div>
+                    <div class="form-group">
+                        <label for="registerPassword2" class="control-label">Repite la contraseña</label>
+                        <input type="password" id="registerPassword2" name="fPassword2" class="form-control"
+                            minlength="8" maxlength="72" required autocomplete="new-password">
+                    </div>
+                    <button type="submit" class="btn btn-primary">Registrarme</button>
+                </form>
+            </div>
+        </section>
+
+        <section id="view-expenses" style="display: none;">
+            <div class="well">
+                <h3>Nuevo gasto</h3>
+                <form id="formExpense" novalidate>
+                    <div class="form-group">
+                        <label for="expenseConcept" class="control-label">Concepto</label>
+                        <input type="text" id="expenseConcept" name="fConcept" class="form-control" maxlength="100"
+                            required>
+                    </div>
+                    <div class="form-group">
+                        <label for="expenseAmount" class="control-label">Importe (€)</label>
+                        <input type="number" id="expenseAmount" name="fAmount" class="form-control" min="0.01"
+                            step="0.01" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Registrar gasto</button>
+                </form>
+            </div>
+
+            <div class="well">
+                <h3>Gastos activos</h3>
+                <!-- JavaScript construye aquí la tabla con los datos de la API -->
+                <div id="expenses-table">
+                    <p class="text-muted">Cargando gastos...</p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- PIE -->
+    <footer class="container text-muted">
+        <hr>
+        <p>SplitWeb · Tecnologías Web · UVa</p>
+    </footer>
+
+    <!-- Scripts al final del <body>, en orden de dependencias (sesión 6) -->
+    <script src="https://code.jquery.com/jquery-3.4.1.min.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/3.4.1/js/bootstrap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.19.1/jquery.validate.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.19.1/localization/messages_es.js"></script>
+    <!-- Lógica de la SPA -->
+    <script src="assets/js/spa.js"></script>
+
+</body>
+
+</html>
