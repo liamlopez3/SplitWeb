@@ -1,6 +1,7 @@
 $(document).ready(function () {
 
     const API_URL = "api.php";
+    let currentUser = null;
 
     // 1. UTILIDADES
 
@@ -25,6 +26,29 @@ $(document).ready(function () {
         return result;
     }
 
+    function formatDate(sqlDate) {
+        const parts = sqlDate.split(" ");
+        const date = parts[0].split("-");
+        return date[2] + "/" + date[1] + "/" + date[0] + " " + parts[1].substring(0, 5);
+    }
+
+    function formatAmount(amount) {
+        return Number(amount).toLocaleString("es-ES", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        }) + " €";
+    }
+
+    function handleApiError(xhr, fallbackMessage) {
+        const response = xhr.responseJSON || {};
+        if (xhr.status === 401) {
+            showLoggedOut("login");
+            showAlert("Tu sesión ha caducado. Vuelve a iniciar sesión.", "warning");
+            return;
+        }
+        showAlert(response.mensaje || fallbackMessage, "danger");
+    }
+
     // 2. ALTERNANCIA DE VISTAS
 
     function showView(view) {
@@ -32,17 +56,22 @@ $(document).ready(function () {
         $("#view-" + view).show();
     }
 
+        // Estado B: usuario identificado
     function showLoggedIn(user) {
+        currentUser = user;
         $("#nav-login, #nav-register").hide();
         $("#current-nickname").text(user.nickname);
         $("#nav-expenses, #nav-logout").show();
         showView("expenses");
-        // loadExpenses();   → paso 4
+        loadExpenses();
     }
 
+    // Estado A: usuario anónimo
     function showLoggedOut(view) {
+        currentUser = null;
         $("#nav-expenses, #nav-logout").hide();
         $("#current-nickname").text("");
+        $("#expenses-table").empty();
         $("#nav-login, #nav-register").show();
         showView(view);
     }
@@ -81,6 +110,7 @@ $(document).ready(function () {
         event.preventDefault();
         clearAlerts();
         showView("expenses");
+        loadExpenses();
     });
 
     // 5. VALIDACIÓN
@@ -176,6 +206,120 @@ $(document).ready(function () {
                 }
             });
         }
+    });
+
+    // 7b. GASTOS
+
+    function loadExpenses() {
+        $.ajax({
+            url: API_URL + "?recurso=gastos",
+            method: "GET",
+            dataType: "json",
+            success: function (response) {
+                renderExpenses(response.gastos);
+            },
+            error: function (xhr) {
+                handleApiError(xhr, "No se pudieron cargar los gastos.");
+            }
+        });
+    }
+
+    function renderExpenses(expenses) {
+        const $container = $("#expenses-table").empty();
+
+        if (expenses.length === 0) {
+            $container.append($('<p class="text-muted"></p>').text("No hay gastos activos."));
+            return;
+        }
+
+        const $table = $('<table class="table table-striped"></table>');
+
+        $table.append(
+            '<thead><tr><th>Fecha</th><th>Pagador</th><th>Concepto</th>' +
+            '<th class="text-right">Importe</th><th>Acciones</th></tr></thead>'
+        );
+
+        const $tbody = $("<tbody></tbody>");
+        expenses.forEach(function (expense) {
+            const $tr = $("<tr></tr>");
+            $tr.append($("<td></td>").text(formatDate(expense.registration_date)));
+            $tr.append($("<td></td>").text(expense.nickname));
+            $tr.append($("<td></td>").text(expense.concept));
+            $tr.append($('<td class="text-right"></td>').text(formatAmount(expense.amount)));
+
+            const $actions = $("<td></td>");
+            if (currentUser && expense.payer_email === currentUser.email) {
+                $actions.append(
+                    $('<button type="button" class="btn btn-sm btn-danger btn-cancel">Anular</button>')
+                        .attr("data-id", expense.id)
+                );
+            } else {
+                $actions.append($('<span class="text-muted">—</span>'));
+            }
+            $tr.append($actions);
+
+            $tbody.append($tr);
+        });
+
+        $table.append($tbody);
+        $container.append($table);
+    }
+
+    const expenseValidator = $("#formExpense").validate({
+        rules: {
+            fConcept: { required: true, maxlength: 100 },
+            fAmount:  { required: true, number: true, min: 0.01 }
+        },
+        submitHandler: function (form) {
+            clearAlerts();
+            $.ajax({
+                url: API_URL + "?recurso=gastos",
+                method: "POST",
+                contentType: "application/json; charset=UTF-8",
+                dataType: "json",
+                data: JSON.stringify({
+                    concept: $("#expenseConcept").val(),
+                    amount: $("#expenseAmount").val()
+                }),
+                success: function (response) {
+                    form.reset();
+                    showAlert(response.mensaje, "success");
+                    loadExpenses();
+                },
+                error: function (xhr) {
+                    const response = xhr.responseJSON || {};
+                    if (xhr.status === 400 && response.errores) {
+                        expenseValidator.showErrors(toFieldErrors(response.errores, {
+                            concept: "fConcept",
+                            amount: "fAmount"
+                        }));
+                    } else {
+                        handleApiError(xhr, "No se pudo registrar el gasto.");
+                    }
+                }
+            });
+        }
+    });
+
+    $("#expenses-table").on("click", ".btn-cancel", function () {
+        const id = $(this).attr("data-id");
+        if (!confirm("¿Seguro que quieres anular este gasto?")) {
+            return;
+        }
+        clearAlerts();
+        $.ajax({
+            url: API_URL + "?recurso=gastos&id=" + encodeURIComponent(id),
+            method: "DELETE",
+            dataType: "json",
+            success: function (response) {
+                showAlert(response.mensaje, "success");
+                loadExpenses();
+            },
+            error: function (xhr) {
+                handleApiError(xhr, "No se pudo anular el gasto.");
+                loadExpenses();
+            }
+        });
     });
 
     // 8. LOGOUT
