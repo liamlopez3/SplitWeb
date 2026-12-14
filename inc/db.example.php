@@ -22,3 +22,5 @@ try {
     exit("Internal server error.");
 }
 unset($pass);
+
+define('JWT_SECRET_KEY', 'change_me');
