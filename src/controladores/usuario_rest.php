@@ -6,7 +6,7 @@ switch ($action) {
         if ($method !== 'POST') {
             respondJson(405, ['estado' => 'error', 'mensaje' => 'Método HTTP no permitido para esta acción.']);
         }
-        if (isset($_SESSION['user_email'])) {
+        if ($authUser) {
             respondJson(400, ['estado' => 'error', 'mensaje' => 'Ya hay una sesión iniciada.']);
         }
 
@@ -26,13 +26,17 @@ switch ($action) {
             respondJson(401, ['estado' => 'error', 'mensaje' => 'Email o contraseña incorrectos.']);
         }
 
-        session_regenerate_id(true);
-        $_SESSION['user_email']     = $user['email'];
-        $_SESSION['user_nickname']  = $user['nickname'];
+        // SESIÓN 10: en vez de guardar al usuario en $_SESSION, se le entrega un token firmado (1 hora).
+        // En el payload NO va nada secreto: se puede leer sin la clave.
+        $newToken = generateJwt([
+            'email'    => $user['email'],
+            'nickname' => $user['nickname']
+        ], JWT_SECRET_KEY, 3600);
 
         respondJson(200, [
             'estado' => 'ok',
             'mensaje' => 'Sesión iniciada correctamente.',
+            'token'   => $newToken,
             'usuario' => ['email' => $user['email'], 'nickname' => $user['nickname']],
         ]);
 
@@ -40,44 +44,27 @@ switch ($action) {
         if ($method !== 'POST') {
             respondJson(405, ['estado' => 'error', 'mensaje' => 'Método HTTP no permitido para esta acción.']);
         }
-        if (!isset($_SESSION['user_email'])) {
-            respondJson(401, ['estado' => 'error', 'mensaje' => 'No hay ninguna sesión iniciada.']);
-        }
-
-       
-        $_SESSION = [];
-        $params = session_get_cookie_params();
-        setcookie(session_name(), '', [
-            'expires'  => time() - 3600,
-            'path'     => $params['path'],
-            'domain'   => $params['domain'],
-            'secure'   => $params['secure'],
-            'httponly' => $params['httponly'],
-            'samesite' => $params['samesite'],
-        ]);
-        session_destroy();
-
+        // SESIÓN 10: el servidor no guarda nada que destruir.
+        // El cierre de sesión real ocurre en el navegador, al borrar el token.
         respondJson(200, ['estado' => 'ok', 'mensaje' => 'Sesión cerrada correctamente.']);
 
     case 'miperfil':
         if ($method !== 'GET') {
             respondJson(405, ['estado' => 'error', 'mensaje' => 'Método HTTP no permitido para esta acción.']);
         }
-        if (!isset($_SESSION['user_email'])) {
-            respondJson(401, ['estado' => 'error', 'mensaje' => 'No hay ninguna sesión iniciada.']);
+        if (!$authUser) {
+            respondJson(401, ['estado' => 'error', 'mensaje' => 'Token ausente, inválido o caducado.']);
         }
-
         respondJson(200, [
             'estado'  => 'ok',
-            'mensaje' => 'Sesión activa.',
-            'usuario' => ['email' => $_SESSION['user_email'], 'nickname' => $_SESSION['user_nickname']],
+            'usuario' => ['email' => $authUser['email'], 'nickname' => $authUser['nickname']]
         ]);
     
     case 'registro':
         if ($method !== 'POST') {
             respondJson(405, ['estado' => 'error', 'mensaje' => 'Método HTTP no permitido para esta acción.']);
         }
-        if (isset($_SESSION['user_email'])) {
+        if ($authUser) {
             respondJson(400, ['estado' => 'error', 'mensaje' => 'Ya hay una sesión iniciada.']);
         }
 

@@ -3,6 +3,31 @@ $(document).ready(function () {
     const API_URL = "api.php";
     let currentUser = null;
 
+        // SESIÓN 10: el token JWT se guarda en localStorage con esta clave
+    const TOKEN_KEY = "jwt_token_splitweb";
+
+    function saveToken(token) {
+        localStorage.setItem(TOKEN_KEY, token);
+    }
+
+    function getToken() {
+        return localStorage.getItem(TOKEN_KEY);   // devuelve null si no hay token
+    }
+
+    function removeToken() {
+        localStorage.removeItem(TOKEN_KEY);
+    }
+
+    // Antes de CADA petición $.ajax se añade la cabecera Authorization (si hay token)
+    $.ajaxSetup({
+        beforeSend: function (xhr) {
+            const token = getToken();
+            if (token) {
+                xhr.setRequestHeader("Authorization", "Bearer " + token);
+            }
+        }
+    });
+
     // 1. UTILIDADES
 
     function showAlert(message, type) {
@@ -68,6 +93,7 @@ $(document).ready(function () {
 
     // Estado A: usuario anónimo
     function showLoggedOut(view) {
+        removeToken();
         currentUser = null;
         $("#nav-expenses, #nav-logout").hide();
         $("#current-nickname").text("");
@@ -79,6 +105,10 @@ $(document).ready(function () {
     // 3. COMPROBACIÓN INICIAL DE SESIÓN
 
     function checkSession() {
+        if (!getToken()) {
+            showLoggedOut("login");
+            return;
+        }
         $.ajax({
             url: API_URL + "?recurso=auth&accion=miperfil",
             method: "GET",
@@ -146,6 +176,7 @@ $(document).ready(function () {
                     password: $("#loginPassword").val()
                 }),
                 success: function (response) {
+                    saveToken(response.token);
                     form.reset();
                     showAlert(response.mensaje, "success");
                     showLoggedIn(response.usuario);

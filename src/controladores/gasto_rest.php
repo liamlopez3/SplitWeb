@@ -1,7 +1,7 @@
 <?php
 require_once RAIZ_FISICA . 'src/modelos/gasto.php';
 
-$userEmail = $_SESSION['user_email'];
+$userEmail = $authUser['email'];
 
 switch($method) {
     case 'GET':
