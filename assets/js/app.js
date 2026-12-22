@@ -1,9 +1,3 @@
-/**
- * Validación en el cliente con jQuery Validation, integrada con Bootstrap 3.
- * Solo mejora la experiencia del usuario: 
- * la validación que da seguridad está en el servidor.
- */
-
 $(document).ready(function() {
 
     $.validator.setDefaults({
@@ -41,4 +35,27 @@ $(document).ready(function() {
             }
         });
     }
+
+    function applyExpenseFilters() {
+        const text = $("#filterConcept").val().trim().toLowerCase();
+        const onlyMine = $("#filterMine").is(":checked");
+        let visible = 0;
+
+        $("#expensesBody tr").each(function () {
+            const $row = $(this);
+            const concept = $row.find(".concept").text().toLowerCase();
+            const matchesText = concept.includes(text);
+            const matchesMine = !onlyMine || $row.attr("data-mine") === "1";
+            const show = matchesText && matchesMine;
+            $row.toggle(show);
+            if (show) {
+                visible++;
+            }
+        });
+
+        $("#noResults").toggle(visible === 0);
+    }
+
+    $("#filterConcept").on("input", applyExpenseFilters);
+    $("#filterMine").on("change", applyExpenseFilters);
 });
