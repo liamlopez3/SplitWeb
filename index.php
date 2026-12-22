@@ -43,6 +43,17 @@ switch ($seccion){
         include RAIZ_FISICA . 'src/vistas/usuario/registro.php';
         renderFooter();
         break;
+    
+    case 'balance':
+        if (!$isLoggedIn) {
+            header('Location: ' . RAIZ_URL . 'index.php?seccion=login&resultado=sesion_requerida', true, 303);
+            exit();
+        }
+        define('PAGE_TITLE', 'Balance');
+        renderHeader('balance');
+        include RAIZ_FISICA . 'src/vistas/gasto/balance.php';
+        renderFooter();
+        break;
 
     default:
         http_response_code(404);

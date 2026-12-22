@@ -52,3 +52,38 @@ function deleteExpense(PDO $pdo, int $id, string $payerEmail): bool
         return false;
     }
 }
+
+function getBalances(PDO $pdo): array {
+    $sql = "SELECT u.email, u.nickname, COALESCE(SUM(e.amount), 0) 
+            AS paid 
+            FROM Users u 
+            LEFT JOIN Expenses e 
+            ON e.payer_email = u.email 
+            AND e.is_settled = 0 
+            GROUP BY u.email, u.nickname 
+            ORDER BY u.nickname";
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute();
+    $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+    $total = 0;
+    foreach ($rows as $row) {
+        $total += (float) $row['paid'];
+    }
+
+    $numUsers = count($rows);
+    $share = $numUsers > 0 ? $total / $numUsers : 0;
+
+    $balances = [];
+    foreach ($rows as $row) {
+        $paid = (float) $row['paid'];
+        $balances[] = [
+            'email'    => $row['email'],
+            'nickname' => $row['nickname'],
+            'paid'     => $paid,
+            'share'    => $share,
+            'balance'  => round($paid - $share, 2),
+        ];
+    }
+    return $balances;
+}
