@@ -55,5 +55,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && array_key_exists('cancelExpense', $
     exit();
 }
 
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && array_key_exists('settleUp', $_POST)) {
+    try {
+        $settled = settleAllExpenses($pdo);
+        $resultado = $settled > 0 ? 'liquidado' : 'nada_que_liquidar';
+    } catch (PDOException $ex) {
+        $resultado = 'error_interno';
+    }
+    header('Location: ' . RAIZ_URL . 'index.php?seccion=balance&resultado=' . $resultado, true, 303);
+    exit();
+}
+
 header('Location: ' . RAIZ_URL . 'index.php?seccion=expenses',true,303);
 exit;

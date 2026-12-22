@@ -87,3 +87,12 @@ function getBalances(PDO $pdo): array {
     }
     return $balances;
 }
+
+function settleAllExpenses(PDO $pdo): int {
+    $sql = "UPDATE Expenses
+            SET is_settled = 1
+            WHERE is_settled = 0";
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute();
+    return $stmt->rowCount();
+}

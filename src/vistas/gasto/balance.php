@@ -56,3 +56,11 @@ $share = count($balances) > 0 ? $balances[0]['share'] : 0;
     <?php endforeach; ?>
     </tbody>
 </table>
+<?php if ($total > 0): ?>
+    <form method="post" action="<? RAIZ_URL ?>src/controladores/gasto.php"
+        onsubmit="return confirm('¿Liquidar todos los gastos? Los balances volverán a 0.');">
+        <button type="submit" name="settleUp" class="btn btn-warning">
+            Liquidar todos los gastos
+        </button>
+    </form>
+<?php endif; ?>

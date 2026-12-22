@@ -11,11 +11,12 @@ $catalogoAlertas = [
 
 
     // Gastos
-    'gasto_creado'       => ['mensaje' => 'Gasto registrado correctamente.',                 'clase' => 'alert-success'],
-    'gasto_error'        => ['mensaje' => 'No se pudo registrar el gasto.',                  'clase' => 'alert-danger'],
-    'gasto_anulado'      => ['mensaje' => 'Gasto anulado correctamente.',                    'clase' => 'alert-success'],
-    'gasto_anular_error' => ['mensaje' => 'No se pudo anular el gasto.',                     'clase' => 'alert-danger'],
-    'liquidado'          => ['mensaje' => 'Cuentas liquidadas. Todos los saldos vuelven a 0 €.', 'clase' => 'alert-success'],
+    'gasto_creado'       => ['mensaje' => 'Gasto registrado correctamente.',                        'clase' => 'alert-success'],
+    'gasto_error'        => ['mensaje' => 'No se pudo registrar el gasto.',                         'clase' => 'alert-danger'],
+    'gasto_anulado'      => ['mensaje' => 'Gasto anulado correctamente.',                           'clase' => 'alert-success'],
+    'gasto_anular_error' => ['mensaje' => 'No se pudo anular el gasto.',                            'clase' => 'alert-danger'],
+    'liquidado'          => ['mensaje' => 'Cuentas liquidadas. Todos los saldos vuelven a 0 €.',    'clase' => 'alert-success'],
+    'nada_que_liquidar'  => ['mensaje' => 'No había gastos activos que liquidar.',                  'clase' => 'alert-info'],
 
     // General
     'error_interno'      => ['mensaje' => 'Error interno. Inténtalo de nuevo más tarde.',    'clase' => 'alert-danger'],
