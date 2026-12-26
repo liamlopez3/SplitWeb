@@ -14,8 +14,6 @@ function respondJson(int $httpCode, array $data): void {
     exit();
 }
 
-// SESIÓN 10: en cada petición se intenta leer y verificar el token JWT.
-// $authUser = payload del token (email, nickname, iat, exp) si es válido, o false si no.
 $token    = extractBearerToken();
 $authUser = $token ? verifyJwt($token, JWT_SECRET_KEY) : false;
 
@@ -23,12 +21,21 @@ switch ($resource) {
     case 'auth':
         require_once RAIZ_FISICA . 'src/controladores/usuario_rest.php';
         break;
+
     case 'gastos':
         if (!$authUser) {
             respondJson(401, ['estado' => 'error', 'mensaje' => 'Token ausente, inválido o caducado. Debes iniciar sesión para acceder a este recurso.']);
         }
         require_once RAIZ_FISICA . 'src/controladores/gasto_rest.php';
         break;
+    
+    case 'balance':
+        if (!$authUser) {
+            respondJson(401, ['estado' => 'error', 'mensaje' => 'Token ausente, inválido o caducado. Debes iniciar sesión para acceder a este recurso.']);
+        }
+        require_once RAIZ_FISICA . 'src/controladores/balance_rest.php';
+        break;
+
     default:
         respondJson(404, ['estado' => 'error', 'mensaje' => 'Recurso no encontrado.']);
 }

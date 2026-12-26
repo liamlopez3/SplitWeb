@@ -15,18 +15,6 @@ if ($posicion !== false){
 
 define ('RAIZ_URL', rtrim($baseUrl, '/') . '/');
 
-// SESIÓN 10: la API es STATELESS (JWT), así que ya no se usan sesiones PHP.
-// El servidor no crea ni envía la cookie PHPSESSID.
-/*
-if (session_status() === PHP_SESSION_NONE){
-	session_set_cookie_params([
-		'httponly' => true,
-		'samesite' => 'Lax',
-	]);
-	session_start();
-}
-*/
-
 const OK = 0;
 const ERROR_ALTA_USUARIO = 1;
 const ERROR_USUARIO_DUPLICADO = 2;

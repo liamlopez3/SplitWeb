@@ -44,8 +44,6 @@ switch ($action) {
         if ($method !== 'POST') {
             respondJson(405, ['estado' => 'error', 'mensaje' => 'Método HTTP no permitido para esta acción.']);
         }
-        // SESIÓN 10: el servidor no guarda nada que destruir.
-        // El cierre de sesión real ocurre en el navegador, al borrar el token.
         respondJson(200, ['estado' => 'ok', 'mensaje' => 'Sesión cerrada correctamente.']);
 
     case 'miperfil':

@@ -1,6 +1,4 @@
 <?php
-// Copy this file as inc/db.php and write your credentials.
-// inc/db.php is listed in .gitignore and is never uploaded to GitHub.
 $host = 'localhost';
 $db   = 'splitweb';
 $user = 'splitweb';

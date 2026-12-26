@@ -10,18 +10,15 @@
 </head>
 
 <body>
-    <!-- ENCABEZADO -->
     <header class="container">
         <div class="page-header">
             <h1>SplitWeb <small>Gastos compartidos</small></h1>
         </div>
     </header>
-    <!-- MENÚ -->
     <nav class="container">
         <ul class="nav nav-pills">
             <li id="nav-login" style="display: none;"><a href="#">Entrar</a></li>
             <li id="nav-register" style="display: none;"><a href="#">Registrarse</a></li>
-            <!-- Solo para usuarios identificados -->
             <li id="nav-expenses" style="display: none;"><a href="#">Gastos</a></li>
             <li id="nav-logout" style="display: none;">
                 <button type="button" id="btn-logout" class="btn-logout">
@@ -38,7 +35,6 @@
             <div class="alert alert-danger">SplitWeb necesita JavaScript activado.</div>
         </noscript>
 
-        <!-- ALERTAS: JavaScript las inserta aquí (sustituye a inc/alertas.php) -->
         <div id="alerts"></div>
 
         <section id="view-login" style="display: none;">
@@ -114,7 +110,6 @@
 
             <div class="well">
                 <h3>Gastos activos</h3>
-                <!-- JavaScript construye aquí la tabla con los datos de la API -->
                 <div id="expenses-table">
                     <p class="text-muted">Cargando gastos...</p>
                 </div>
@@ -123,18 +118,15 @@
 
     </main>
 
-    <!-- PIE -->
     <footer class="container text-muted">
         <hr>
         <p>SplitWeb · Tecnologías Web · UVa</p>
     </footer>
 
-    <!-- Scripts al final del <body>, en orden de dependencias (sesión 6) -->
     <script src="https://code.jquery.com/jquery-3.4.1.min.js"></script>
     <script src="https://stackpath.bootstrapcdn.com/bootstrap/3.4.1/js/bootstrap.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.19.1/jquery.validate.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.19.1/localization/messages_es.js"></script>
-    <!-- Lógica de la SPA -->
     <script src="assets/js/spa.js"></script>
 
 </body>

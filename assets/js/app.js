@@ -1,9 +1,3 @@
-/**
- * Validación en el cliente con jQuery Validation, integrada con Bootstrap 3.
- * Solo mejora la experiencia del usuario: 
- * la validación que da seguridad está en el servidor.
- */
-
 $(document).ready(function() {
 
     $.validator.setDefaults({

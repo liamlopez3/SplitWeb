@@ -3,7 +3,6 @@ $(document).ready(function () {
     const API_URL = "api.php";
     let currentUser = null;
 
-        // SESIÓN 10: el token JWT se guarda en localStorage con esta clave
     const TOKEN_KEY = "jwt_token_splitweb";
 
     function saveToken(token) {
@@ -11,14 +10,13 @@ $(document).ready(function () {
     }
 
     function getToken() {
-        return localStorage.getItem(TOKEN_KEY);   // devuelve null si no hay token
+        return localStorage.getItem(TOKEN_KEY);
     }
 
     function removeToken() {
         localStorage.removeItem(TOKEN_KEY);
     }
 
-    // Antes de CADA petición $.ajax se añade la cabecera Authorization (si hay token)
     $.ajaxSetup({
         beforeSend: function (xhr) {
             const token = getToken();
@@ -27,8 +25,6 @@ $(document).ready(function () {
             }
         }
     });
-
-    // 1. UTILIDADES
 
     function showAlert(message, type) {
         const $alert = $('<div class="alert" role="alert"></div>')
@@ -74,14 +70,11 @@ $(document).ready(function () {
         showAlert(response.mensaje || fallbackMessage, "danger");
     }
 
-    // 2. ALTERNANCIA DE VISTAS
-
     function showView(view) {
         $("#view-login, #view-register, #view-expenses").hide();
         $("#view-" + view).show();
     }
 
-        // Estado B: usuario identificado
     function showLoggedIn(user) {
         currentUser = user;
         $("#nav-login, #nav-register").hide();
@@ -91,7 +84,6 @@ $(document).ready(function () {
         loadExpenses();
     }
 
-    // Estado A: usuario anónimo
     function showLoggedOut(view) {
         removeToken();
         currentUser = null;
@@ -101,8 +93,6 @@ $(document).ready(function () {
         $("#nav-login, #nav-register").show();
         showView(view);
     }
-
-    // 3. COMPROBACIÓN INICIAL DE SESIÓN
 
     function checkSession() {
         if (!getToken()) {
@@ -121,8 +111,6 @@ $(document).ready(function () {
             }
         });
     }
-
-    // 4. MENÚ
 
     $("#nav-login a").on("click", function (event) {
         event.preventDefault();
@@ -143,8 +131,6 @@ $(document).ready(function () {
         loadExpenses();
     });
 
-    // 5. VALIDACIÓN
-
     $.validator.setDefaults({
         errorElement: "span",
         errorClass: "error",
@@ -155,8 +141,6 @@ $(document).ready(function () {
             $(element).closest(".form-group").removeClass("has-error");
         }
     });
-
-    // 6. LOGIN
 
     $("#formLogin").validate({
         rules: {
@@ -188,8 +172,6 @@ $(document).ready(function () {
             });
         }
     });
-
-    // 7. REGISTRO
 
     const registerValidator = $("#formRegister").validate({
         rules: {
@@ -238,8 +220,6 @@ $(document).ready(function () {
             });
         }
     });
-
-    // 7b. GASTOS
 
     function loadExpenses() {
         $.ajax({
@@ -353,8 +333,6 @@ $(document).ready(function () {
         });
     });
 
-    // 8. LOGOUT
-
     $("#btn-logout").on("click", function () {
         clearAlerts();
         $.ajax({
@@ -370,8 +348,6 @@ $(document).ready(function () {
             }
         });
     });
-
-    // 9. ARRANQUE
-
+    
     checkSession();
 });
