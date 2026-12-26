@@ -20,6 +20,7 @@
             <li id="nav-login" style="display: none;"><a href="#">Entrar</a></li>
             <li id="nav-register" style="display: none;"><a href="#">Registrarse</a></li>
             <li id="nav-expenses" style="display: none;"><a href="#">Gastos</a></li>
+            <li id="nav-balance" style="display: none;"><a href="#">Balance</a></li>
             <li id="nav-logout" style="display: none;">
                 <button type="button" id="btn-logout" class="btn-logout">
                     <span class="glyphicon glyphicon-log-out"></span>
@@ -110,9 +111,29 @@
 
             <div class="well">
                 <h3>Gastos activos</h3>
+                <div class="form-inline" id="expenses-filter">
+                    <div class="form-group">
+                        <label for="filterConcept" class="sr-only">Buscar por concepto</label>
+                        <input type="text" id="filterConcept" class="form-control" placeholder="Buscar por concepto">
+                    </div>
+                    <div class="checkbox">
+                        <label><input type="checkbox" id="filterMine"> Solo pagados por mí</label>
+                    </div>
+                </div>
                 <div id="expenses-table">
                     <p class="text-muted">Cargando gastos...</p>
                 </div>
+                <p id="noResults" class="text-muted" style="display: none;">Ningún gasto coincide con el filtro.</p>
+            </div>
+        </section>
+
+        <section id="view-balance" style="display: none;">
+            <div class="well">
+                <h3>Balance</h3>
+                <div id="balance-table">
+                    <p class="text-muted">Cargando balance...</p>
+                </div>
+                <button type="button" id="btn-settle" class="btn btn-warning" style="display: none;">Liquidar todos los gastos</button>
             </div>
         </section>
 

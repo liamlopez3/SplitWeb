@@ -71,7 +71,7 @@ $(document).ready(function () {
     }
 
     function showView(view) {
-        $("#view-login, #view-register, #view-expenses").hide();
+        $("#view-login, #view-register, #view-expenses, #view-balance").hide();
         $("#view-" + view).show();
     }
 
@@ -79,7 +79,7 @@ $(document).ready(function () {
         currentUser = user;
         $("#nav-login, #nav-register").hide();
         $("#current-nickname").text(user.nickname);
-        $("#nav-expenses, #nav-logout").show();
+        $("#nav-expenses, #nav-balance, #nav-logout").show();
         showView("expenses");
         loadExpenses();
     }
@@ -87,7 +87,9 @@ $(document).ready(function () {
     function showLoggedOut(view) {
         removeToken();
         currentUser = null;
-        $("#nav-expenses, #nav-logout").hide();
+        $("#nav-expenses, #nav-balance, #nav-logout").hide();
+        $("#balance-table").empty();
+        $("#btn-settle").hide();
         $("#current-nickname").text("");
         $("#expenses-table").empty();
         $("#nav-login, #nav-register").show();
@@ -129,6 +131,13 @@ $(document).ready(function () {
         clearAlerts();
         showView("expenses");
         loadExpenses();
+    });
+
+    $("#nav-balance a").on("click", function (event) {
+        event.preventDefault();
+        clearAlerts();
+        showView("balance");
+        loadBalance();
     });
 
     $.validator.setDefaults({
@@ -275,6 +284,87 @@ $(document).ready(function () {
         $table.append($tbody);
         $container.append($table);
     }
+
+
+    function loadBalance() {
+        $.ajax({
+            url: API_URL + "?recurso=balance",
+            method: "GET",
+            dataType: "json",
+            success: function (response) {
+                renderBalance(response);
+            },
+            error: function (xhr) {
+                handleApiError(xhr, "No se pudo cargar el balance.");
+            }
+        });
+    }
+
+    function renderBalance(data) {
+        const $container = $("#balance-table").empty();
+
+        $container.append($("<p></p>").text(
+            "Total de gastos activos: " + formatAmount(data.total) +
+            " · Parte de cada usuario: " + formatAmount(data.share)
+        ));
+
+        const $table = $('<table class="table table-striped"></table>');
+        $table.append(
+            '<thead><tr><th>Usuario</th><th class="text-right">Pagado</th>' +
+            '<th class="text-right">Balance</th><th>Estado</th></tr></thead>'
+        );
+
+        const $tbody = $("<tbody></tbody>");
+        data.balances.forEach(function (row) {
+            let cssClass = "text-muted";
+            let sign = "";
+            let status = "En paz";
+            if (row.balance > 0) {
+                cssClass = "text-success";
+                sign = "+";
+                status = "Le deben";
+            } else if (row.balance < 0) {
+                cssClass = "text-danger";
+                sign = "-";
+                status = "Debe";
+            }
+
+            const $tr = $("<tr></tr>");
+            const $user = $("<td></td>").text(row.nickname);
+            if (currentUser && row.email === currentUser.email) {
+                $user.append(' <span class="label label-info">tú</span>');
+            }
+            $tr.append($user);
+            $tr.append($('<td class="text-right"></td>').text(formatAmount(row.paid)));
+            $tr.append($('<td class="text-right"></td>').addClass(cssClass).text(sign + formatAmount(Math.abs(row.balance))));
+            $tr.append($("<td></td>").addClass(cssClass).text(status));
+            $tbody.append($tr);
+        });
+
+        $table.append($tbody);
+        $container.append($('<div class="table-responsive"></div>').append($table));
+
+        $("#btn-settle").toggle(data.total > 0);
+    }
+
+    $("#btn-settle").on("click", function () {
+        if (!confirm("¿Liquidar todos los gastos? Los balances volverán a 0.")) {
+            return;
+        }
+        clearAlerts();
+        $.ajax({
+            url: API_URL + "?recurso=balance&accion=liquidar",
+            method: "POST",
+            dataType: "json",
+            success: function (response) {
+                showAlert(response.mensaje, response.liquidados > 0 ? "success" : "info");
+                loadBalance();
+            },
+            error: function (xhr) {
+                handleApiError(xhr, "No se pudieron liquidar los gastos.");
+            }
+        });
+    });
 
     const expenseValidator = $("#formExpense").validate({
         rules: {
