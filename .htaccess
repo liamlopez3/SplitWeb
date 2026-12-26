@@ -8,3 +8,5 @@ SetEnvIf Authorization "(.*)" HTTP_AUTHORIZATION=$1
 <LimitExcept GET POST PUT DELETE OPTIONS>
     Require all denied
 </LimitExcept>
+
+RedirectMatch 404 /\.git
