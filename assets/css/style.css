@@ -77,3 +77,13 @@ textarea.error {
   background-color: #ddd;
   color: black;
 }
+
+@media (max-width: 767px) {
+  nav ul li,
+  nav a,
+  .btn-logout {
+    float: none;
+    width: 100%;
+    text-align: left;
+  }
+}

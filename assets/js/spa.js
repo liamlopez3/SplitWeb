@@ -92,6 +92,9 @@ $(document).ready(function () {
         $("#btn-settle").hide();
         $("#current-nickname").text("");
         $("#expenses-table").empty();
+        $("#filterConcept").val("");
+        $("#filterMine").prop("checked", false);
+        $("#noResults").hide();
         $("#nav-login, #nav-register").show();
         showView(view);
     }
@@ -249,6 +252,7 @@ $(document).ready(function () {
 
         if (expenses.length === 0) {
             $container.append($('<p class="text-muted"></p>').text("No hay gastos activos."));
+            $("#noResults").hide();
             return;
         }
 
@@ -261,14 +265,15 @@ $(document).ready(function () {
 
         const $tbody = $("<tbody></tbody>");
         expenses.forEach(function (expense) {
-            const $tr = $("<tr></tr>");
+            const isMine = currentUser && expense.payer_email === currentUser.email;
+            const $tr = $("<tr></tr>").attr("data-mine", isMine ? "1" : "0");
             $tr.append($("<td></td>").text(formatDate(expense.registration_date)));
             $tr.append($("<td></td>").text(expense.nickname));
-            $tr.append($("<td></td>").text(expense.concept));
+            $tr.append($('<td class="concept"></td>').text(expense.concept));
             $tr.append($('<td class="text-right"></td>').text(formatAmount(expense.amount)));
 
             const $actions = $("<td></td>");
-            if (currentUser && expense.payer_email === currentUser.email) {
+            if (isMine) {
                 $actions.append(
                     $('<button type="button" class="btn btn-sm btn-danger btn-cancel">Anular</button>')
                         .attr("data-id", expense.id)
@@ -282,8 +287,33 @@ $(document).ready(function () {
         });
 
         $table.append($tbody);
-        $container.append($table);
+        $container.append($('<div class="table-responsive"></div>').append($table));
+
+        applyExpenseFilters();
     }
+
+    function applyExpenseFilters() {
+        const text = $("#filterConcept").val().trim().toLowerCase();
+        const onlyMine = $("#filterMine").is(":checked");
+        let visible = 0;
+
+        $("#expenses-table tbody tr").each(function () {
+            const $row = $(this);
+            const concept = $row.find(".concept").text().toLowerCase();
+            const matchesText = concept.includes(text);
+            const matchesMine = !onlyMine || $row.attr("data-mine") === "1";
+            const show = matchesText && matchesMine;
+            $row.toggle(show);
+            if (show) {
+                visible++;
+            }
+        });
+
+        $("#noResults").toggle(visible === 0);
+    }
+
+    $("#filterConcept").on("input", applyExpenseFilters);
+    $("#filterMine").on("change", applyExpenseFilters);
 
 
     function loadBalance() {
